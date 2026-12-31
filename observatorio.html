@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observatorio Personal 🔭</title>
+<style>
+  :root {
+    --bg: #070b18;
+    --card: rgba(255,255,255,0.055);
+    --border: rgba(255,255,255,0.12);
+    --text: #e8ecf8;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --violet: #a78bfa;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(900px 600px at 15% -10%, rgba(34,211,238,0.16), transparent 60%),
+      radial-gradient(900px 600px at 90% 10%, rgba(167,139,250,0.18), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(236,72,153,0.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 18px 60px;
+    overflow-x: hidden;
+  }
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 28% 72%, #cfe8ff, transparent),
+      radial-gradient(1.4px 1.4px at 46% 34%, #fff, transparent),
+      radial-gradient(1px 1px at 63% 82%, #e9d5ff, transparent),
+      radial-gradient(1.3px 1.3px at 78% 22%, #fff, transparent),
+      radial-gradient(1px 1px at 92% 58%, #bae6fd, transparent),
+      radial-gradient(1px 1px at 8% 88%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 56% 10%, #fff, transparent),
+      radial-gradient(1px 1px at 36% 54%, #fff, transparent),
+      radial-gradient(1px 1px at 84% 92%, #fde68a, transparent);
+    background-size: 100% 100%;
+    opacity: 0.55;
+    animation: twinkle 5s ease-in-out infinite alternate;
+  }
+  body::after {
+    background-image:
+      radial-gradient(1px 1px at 22% 44%, #fff, transparent),
+      radial-gradient(1.3px 1.3px at 52% 68%, #c4b5fd, transparent),
+      radial-gradient(1px 1px at 72% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 90% 36%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 6% 62%, #a5f3fc, transparent),
+      radial-gradient(1px 1px at 42% 86%, #fff, transparent);
+    animation-duration: 7s;
+    animation-direction: alternate-reverse;
+    opacity: 0.4;
+  }
+  @keyframes twinkle { from { opacity: 0.25; } to { opacity: 0.6; } }
+
+  .wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 26px; }
+  h1 {
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--cyan), var(--violet), #f0abfc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 8px;
+  }
+  .tagline { color: var(--muted); font-size: 0.98rem; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 22px 0 28px;
+  }
+  .toolbar input {
+    width: min(320px, 100%);
+    padding: 12px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .toolbar input::placeholder { color: #7c8aa5; }
+  .toolbar input:focus { border-color: var(--cyan); background: rgba(255,255,255,0.09); }
+  .btn {
+    padding: 12px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(34,211,238,0.18), rgba(167,139,250,0.18));
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--cyan); box-shadow: 0 8px 26px rgba(34,211,238,0.18); }
+  .btn:active { transform: translateY(0); }
+  .btn.ghost { background: rgba(255,255,255,0.04); }
+  .btn.small { padding: 8px 14px; font-size: 0.82rem; }
+
+  .lugar {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+    min-height: 20px;
+  }
+  .lugar b { color: var(--text); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 18px;
+  }
+  .card {
+    grid-column: span 12;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.28);
+    transition: border-color 0.25s, transform 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover { border-color: rgba(34,211,238,0.35); }
+  .card h2 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+  @media (min-width: 720px) {
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+  }
+
+  /* Gauge */
+  .gauge-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .gauge {
+    width: 168px; height: 168px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: conic-gradient(var(--cyan) 0deg, rgba(255,255,255,0.07) 0deg);
+    transition: background 0.8s ease;
+    box-shadow: 0 0 40px rgba(34,211,238,0.15);
+  }
+  .gauge-inner {
+    width: 132px; height: 132px;
+    border-radius: 50%;
+    background: #0a1024;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px;
+  }
+  .gauge-num { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+  .gauge-sub { font-size: 0.75rem; color: var(--muted); }
+  .score-label { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
+  .score-hint { color: var(--muted); font-size: 0.8rem; text-align: center; line-height: 1.4; }
+
+  /* Weather */
+  .weather-main { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .weather-emoji { font-size: 3rem; line-height: 1; }
+  .weather-temp { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+  .weather-desc { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .weather-stats {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat {
+    background: rgba(255,255,255,0.045);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat .k { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat .v { font-weight: 700; font-size: 1.05rem; margin-top: 2px; }
+
+  /* Moon */
+  .moon-wrap { display: flex; align-items: center; gap: 20px; }
+  .moon-icon { font-size: 4.6rem; line-height: 1; filter: drop-shadow(0 0 18px rgba(253,230,138,0.35)); }
+  .moon-name { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #fde68a, #f59e0b); transition: width 0.8s ease; }
+  .moon-pct { color: var(--muted); font-size: 0.85rem; }
+
+  /* NASA cards */
+  .nasa-media {
+    border-radius: 14px; overflow: hidden;
+    background: #0a1024;
+    border: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 14px;
+    aspect-ratio: 16 / 10;
+  }
+  .nasa-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+  .card:hover .nasa-media img { transform: scale(1.04); }
+  .nasa-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .nasa-desc { color: var(--muted); font-size: 0.84rem; line-height: 1.5; margin-bottom: 12px; }
+  .nasa-meta { color: #64748b; font-size: 0.75rem; margin-bottom: 10px; }
+  .nasa-card .btn { margin-top: 2px; }
+
+  .loading { color: var(--muted); font-size: 0.88rem; font-style: italic; }
+  .error-msg { color: var(--bad); font-size: 0.88rem; }
+
+  footer { text-align: center; color: #64748b; font-size: 0.8rem; margin-top: 34px; line-height: 1.7; }
+  footer a { color: var(--cyan); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>🔭 Observatorio Personal</h1>
+    <p class="tagline">¿Vale la pena salir a mirar el cielo esta noche desde tu ciudad?</p>
+  </header>
+
+  <div class="toolbar">
+    <input id="ciudad" type="text" placeholder="Buscá una ciudad… (ej: Rosario)" onkeydown="if(event.key==='Enter') buscarCiudad()">
+    <button class="btn" onclick="buscarCiudad()">Buscar</button>
+    <button class="btn ghost" onclick="usarUbicacion()">📍 Usar mi ubicación</button>
+  </div>
+
+  <div class="lugar" id="lugar">📍 <b>Buenos Aires, Argentina</b></div>
+
+  <div class="grid">
+
+    <!-- Puntaje -->
+    <section class="card span-4">
+      <h2>Puntaje de observación</h2>
+      <div class="gauge-wrap">
+        <div class="gauge" id="gauge">
+          <div class="gauge-inner">
+            <div class="gauge-num" id="scoreNum">–</div>
+            <div class="gauge-sub">de 100</div>
+          </div>
+        </div>
+        <div class="score-label" id="scoreLabel">Calculando…</div>
+        <div class="score-hint" id="scoreHint">Cruzando nubosidad y fase lunar</div>
+      </div>
+    </section>
+
+    <!-- Clima -->
+    <section class="card span-4">
+      <h2>Clima ahora</h2>
+      <div id="weatherBox">
+        <div class="loading">Cargando clima…</div>
+      </div>
+    </section>
+
+    <!-- Luna -->
+    <section class="card span-4">
+      <h2>La Luna esta noche</h2>
+      <div class="moon-wrap">
+        <div class="moon-icon" id="moonIcon">🌙</div>
+        <div style="flex:1">
+          <div class="moon-name" id="moonName">Calculando…</div>
+          <div class="bar"><i id="moonBar" style="width:0%"></i></div>
+          <div class="moon-pct" id="moonPct">–</div>
+        </div>
+      </div>
+      <div class="score-hint" style="margin-top:16px; text-align:left" id="moonHint">
+        Menos luz lunar = mejor cielo para ver estrellas.
+      </div>
+    </section>
+
+    <!-- NASA -->
+    <section class="card span-8 nasa-card">
+      <h2>NASA · Maravillas del universo</h2>
+      <div id="nasaBox"><div class="loading">Cargando imagen de la NASA…</div></div>
+    </section>
+
+    <!-- Marte -->
+    <section class="card span-4 nasa-card">
+      <h2>Marte · Rover</h2>
+      <div id="marsBox"><div class="loading">Cargando Marte…</div></div>
+    </section>
+
+  </div>
+
+  <footer>
+    Hecho con <a href="https://opencode.ai" target="_blank" rel="noopener">OpenCode</a> + DeepSeek V4.1 Flash ·
+    Datos: Open-Meteo, NASA Images API · <a href="./index.html">← Volver a la Caja Misteriosa</a>
+  </footer>
+</div>
+
+<script>
+const state = {
+  lat: -34.6037,
+  lon: -58.3816,
+  place: 'Buenos Aires, Argentina',
+  clouds: null,
+  illumination: null
+};
+
+/* ---------- Luna (cálculo local) ---------- */
+function getMoonData(date) {
+  const synodic = 29.530588853;
+  const ref = Date.UTC(2000, 0, 6, 18, 14, 0); // luna nueva de referencia
+  const days = (date.getTime() - ref) / 86400000;
+  const age = ((days % synodic) + synodic) % synodic;
+  const frac = age / synodic;
+  const illum = (1 - Math.cos(2 * Math.PI * frac)) / 2 * 100;
+
+  let name, emoji;
+  if (frac < 0.03 || frac >= 0.97) { name = 'Luna nueva'; emoji = '🌑'; }
+  else if (frac < 0.22) { name = 'Luna creciente'; emoji = '🌒'; }
+  else if (frac < 0.28) { name = 'Cuarto creciente'; emoji = '🌓'; }
+  else if (frac < 0.47) { name = 'Gibosa creciente'; emoji = '🌔'; }
+  else if (frac < 0.53) { name = 'Luna llena'; emoji = '🌕'; }
+  else if (frac < 0.72) { name = 'Gibosa menguante'; emoji = '🌖'; }
+  else if (frac < 0.78) { name = 'Cuarto menguante'; emoji = '🌗'; }
+  else { name = 'Luna menguante'; emoji = '🌘'; }
+
+  return { frac, illumination: illum, name, emoji, age };
+}
+
+function loadMoon() {
+  const m = getMoonData(new Date());
+  state.illumination = m.illumination;
+  document.getElementById('moonIcon').textContent = m.emoji;
+  document.getElementById('moonName').textContent = m.name;
+  document.getElementById('moonBar').style.width = m.illumination.toFixed(0) + '%';
+  document.getElementById('moonPct').textContent = 'Iluminación: ' + m.illumination.toFixed(0) + '%';
+  document.getElementById('moonHint').textContent =
+    m.illumination < 25 ? '🌌 Cielo oscuro: ideal para ver estrellas y la Vía Láctea.'
+    : m.illumination < 60 ? '✨ Luna moderada: buen momento para observar la Luna y planetas.'
+    : '🌕 Luna muy brillante: menos estrellas visibles, pero espectacular para mirar la Luna.';
+  updateScore();
+}
+
+/* ---------- Puntaje ---------- */
+function updateScore() {
+  if (state.clouds === null || state.illumination === null) return;
+  const score = Math.max(0, Math.min(100, Math.round(
+    (1 - state.clouds / 100) * 70 + (1 - state.illumination / 100) * 30
+  )));
+  const deg = score * 3.6;
+  const color = score >= 70 ? '#34d399' : score >= 45 ? '#fbbf24' : '#f87171';
+  document.getElementById('gauge').style.background =
+    'conic-gradient(' + color + ' ' + deg + 'deg, rgba(255,255,255,0.07) ' + deg + 'deg)';
+  document.getElementById('scoreNum').textContent = score;
+  const label = document.getElementById('scoreLabel');
+  const hint = document.getElementById('scoreHint');
+  if (score >= 70) {
+    label.textContent = 'Excelente 🌟'; label.style.color = '#34d399';
+    hint.textContent = '¡Salí a mirar el cielo! Pocas nubes y poca luz lunar.';
+  } else if (score >= 45) {
+    label.textContent = 'Regular 🌤️'; label.style.color = '#fbbf24';
+    hint.textContent = 'Se puede observar, pero con algo de nubosidad o luz lunar.';
+  } else {
+    label.textContent = 'Mala noche 🌧️'; label.style.color = '#f87171';
+    hint.textContent = 'Mejor quedarse adentro: muchas nubes o Luna muy brillante.';
+  }
+}
+
+/* ---------- Clima ---------- */
+const WMO = {
+  0: ['Despejado', '☀️'], 1: ['Mayormente despejado', '🌤️'], 2: ['Parcialmente nublado', '⛅'],
+  3: ['Nublado', '☁️'], 45: ['Niebla', '🌫️'], 48: ['Niebla helada', '🌫️'],
+  51: ['Llovizna leve', '🌦️'], 53: ['Llovizna', '🌦️'], 55: ['Llovizna intensa', '🌦️'],
+  56: ['Llovizna helada', '🌦️'], 57: ['Llovizna helada intensa', '🌦️'],
+  61: ['Lluvia leve', '🌧️'], 63: ['Lluvia', '🌧️'], 65: ['Lluvia intensa', '🌧️'],
+  66: ['Lluvia helada', '🌧️'], 67: ['Lluvia helada intensa', '🌧️'],
+  71: ['Nevada leve', '🌨️'], 73: ['Nevada', '🌨️'], 75: ['Nevada intensa', '🌨️'],
+  77: ['Granos de nieve', '🌨️'], 80: ['Chubascos leves', '🌦️'], 81: ['Chubascos', '🌦️'],
+  82: ['Chubascos intensos', '⛈️'], 85: ['Chubascos de nieve', '🌨️'], 86: ['Chubascos de nieve intensos', '🌨️'],
+  95: ['Tormenta', '⛈️'], 96: ['Tormenta con granizo', '⛈️'], 99: ['Tormenta con granizo fuerte', '⛈️']
+};
+
+async function loadWeather() {
+  const box = document.getElementById('weatherBox');
+  box.innerHTML = '<div class="loading">Cargando clima…</div>';
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + state.lat +
+      '&longitude=' + state.lon +
+      '&current=temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,weather_code' +
+      '&daily=sunrise,sunset&timezone=auto&forecast_days=1';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const cur = data.current;
+    const w = WMO[cur.weather_code] || ['Clima desconocido', '🌡️'];
+    state.clouds = cur.cloud_cover;
+    updateScore();
+
+    const sunrise = data.daily && data.daily.sunrise ? data.daily.sunrise[0].slice(11, 16) : '—';
+    const sunset = data.daily && data.daily.sunset ? data.daily.sunset[0].slice(11, 16) : '—';
+
+    box.innerHTML =
+      '<div class="weather-main">' +
+        '<div class="weather-emoji">' + w[1] + '</div>' +
+        '<div>' +
+          '<div class="weather-temp">' + Math.round(cur.temperature_2m) + '°C</div>' +
+          '<div class="weather-desc">' + w[0] + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="weather-stats">' +
+        '<div class="stat"><div class="k">Nubosidad</div><div class="v">' + cur.cloud_cover + '%</div></div>' +
+        '<div class="stat"><div class="k">Humedad</div><div class="v">' + cur.relative_humidity_2m + '%</div></div>' +
+        '<div class="stat"><div class="k">Viento</div><div class="v">' + Math.round(cur.wind_speed_10m) + ' km/h</div></div>' +
+        '<div class="stat"><div class="k">Sol</div><div class="v">↑' + sunrise + ' ↓' + sunset + '</div></div>' +
+      '</div>';
+  } catch (e) {
+    box.innerHTML = '<div class="error-msg">No se pudo cargar el clima (' + e.message + ').</div>';
+  }
+}
+
+async function buscarCiudad() {
+  const q = document.getElementById('ciudad').value.trim();
+  if (!q) return;
+  try {
+    const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' +
+      encodeURIComponent(q) + '&count=1&language=es&format=json');
+    const data = await res.json();
+    if (!data.results || !data.results.length) {
+      document.getElementById('lugar').innerHTML = '❌ No encontré esa ciudad. Probá con otro nombre.';
+      return;
+    }
+    const r = data.results[0];
+    state.lat = r.latitude;
+    state.lon = r.longitude;
+    state.place = r.name + (r.country ? ', ' + r.country : '');
+    document.getElementById('lugar').innerHTML = '📍 <b>' + state.place + '</b>';
+    loadWeather();
+  } catch (e) {
+    document.getElementById('lugar').innerHTML = '❌ Error buscando la ciudad.';
+  }
+}
+
+function usarUbicacion() {
+  if (!navigator.geolocation) {
+    document.getElementById('lugar').innerHTML = '❌ Tu navegador no soporta geolocalización.';
+    return;
+  }
+  document.getElementById('lugar').innerHTML = '📡 Obteniendo tu ubicación…';
+  navigator.geolocation.getCurrentPosition(
+    function (pos) {
+      state.lat = pos.coords.latitude;
+      state.lon = pos.coords.longitude;
+      state.place = 'Tu ubicación (' + state.lat.toFixed(2) + ', ' + state.lon.toFixed(2) + ')';
+      document.getElementById('lugar').innerHTML = '📍 <b>' + state.place + '</b>';
+      loadWeather();
+    },
+    function () {
+      document.getElementById('lugar').innerHTML = '❌ No se permitió la ubicación. Buscá tu ciudad arriba.';
+    }
+  );
+}
+
+/* ---------- NASA Images ---------- */
+function pickLink(item) {
+  const links = (item.links || []).filter(function (l) { return l.render === 'image' && l.href; });
+  if (!links.length) return null;
+  const alt = links.find(function (l) { return l.rel === 'alternate' || l.rel === 'preview'; });
+  return (alt || links[0]).href;
+}
+
+async function loadNasa() {
+  const box = document.getElementById('nasaBox');
+  box.innerHTML = '<div class="loading">Cargando imagen de la NASA…</div>';
+  try {
+    const temas = ['nebula', 'galaxy', 'supernova', 'astronaut', 'space telescope', 'milky way'];
+    const q = temas[Math.floor(Math.random() * temas.length)];
+    const res = await fetch('https://images-api.nasa.gov/search?q=' + encodeURIComponent(q) +
+      '&media_type=image&page_size=20');
+    const data = await res.json();
+    const items = (data.collection.items || []).filter(function (it) {
+      return it.data && it.data[0] && it.links && it.links.some(function (l) { return l.render === 'image'; });
+    });
+    if (!items.length) throw new Error('sin resultados');
+    const it = items[Math.floor(Math.random() * items.length)];
+    const info = it.data[0];
+    const img = pickLink(it);
+    const fecha = (info.date_created || '').slice(0, 10);
+    box.innerHTML =
+      '<div class="nasa-media"><img src="' + img + '" alt="' + (info.title || 'NASA') + '" loading="lazy"></div>' +
+      '<div class="nasa-title">' + (info.title || 'Imagen NASA') + '</div>' +
+      '<div class="nasa-meta">' + (info.center || 'NASA') + (fecha ? ' · ' + fecha : '') + '</div>' +
+      '<div class="nasa-desc">' + String(info.description || '').slice(0, 220) +
+        (String(info.description || '').length > 220 ? '…' : '') + '</div>' +
+      '<button class="btn small ghost" onclick="loadNasa()">✨ Otra maravilla</button>';
+  } catch (e) {
+    box.innerHTML = '<div class="error-msg">No se pudo cargar la imagen de NASA. Intentá de nuevo.</div>' +
+      '<button class="btn small ghost" style="margin-top:10px" onclick="loadNasa()">Reintentar</button>';
+  }
+}
+
+async function loadMars() {
+  const box = document.getElementById('marsBox');
+  box.innerHTML = '<div class="loading">Cargando Marte…</div>';
+  try {
+    const res = await fetch('https://images-api.nasa.gov/search?q=mars%20rover&media_type=image&page_size=20');
+    const data = await res.json();
+    const items = (data.collection.items || []).filter(function (it) {
+      return it.data && it.data[0] && it.links && it.links.some(function (l) { return l.render === 'image'; });
+    });
+    if (!items.length) throw new Error('sin resultados');
+    const it = items[Math.floor(Math.random() * items.length)];
+    const info = it.data[0];
+    const img = pickLink(it);
+    box.innerHTML =
+      '<div class="nasa-media"><img src="' + img + '" alt="' + (info.title || 'Marte') + '" loading="lazy"></div>' +
+      '<div class="nasa-title">' + (info.title || 'Marte') + '</div>' +
+      '<div class="nasa-meta">' + (info.center || 'NASA/JPL') + '</div>' +
+      '<button class="btn small ghost" onclick="loadMars()">🔴 Otra foto de Marte</button>';
+  } catch (e) {
+    box.innerHTML = '<div class="error-msg">No se pudo cargar Marte.</div>' +
+      '<button class="btn small ghost" style="margin-top:10px" onclick="loadMars()">Reintentar</button>';
+  }
+}
+
+/* ---------- Init ---------- */
+loadMoon();
+loadWeather();
+loadNasa();
+loadMars();
+</script>
+</body>
+</html>
