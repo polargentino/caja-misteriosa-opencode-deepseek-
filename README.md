@@ -9,7 +9,7 @@ Una página web sencilla (HTML + CSS + JavaScript vanilla) que, al hacer clic en
 | 😂 Chiste de Chuck Norris | [Chuck Norris API](https://api.chucknorris.io/) |
 | 🐕 Foto de perrito aleatorio | [Dog CEO API](https://dog.ceo/dog-api/) |
 | 🐾 Pokémon misterioso con imagen | [PokeAPI](https://pokeapi.co/) |
-| 🌍 País aleatorio con bandera | [REST Countries](https://restcountries.com/) |
+| 🌍 País aleatorio con bandera | [FIRST Countries API](https://api.first.org/) + [FlagCDN](https://flagcdn.com/) |
 
 ## Cómo usarlo localmente
 

@@ -149,11 +149,13 @@ async function cargarPokemon() {
 
 async function cargarPais() {
   try {
-    const res = await fetch('https://restcountries.com/v3.1/all');
-    const datos = await res.json();
-    const pais = datos[Math.floor(Math.random() * datos.length)];
-    mostrarTexto('pais', pais.name.common + ' - ' + pais.region);
-    document.getElementById('pais-imagen').innerHTML = '<span class="flag">' + (pais.flag ?? '🌍') + '</span>';
+    const res = await fetch('https://api.first.org/data/v1/countries?limit=300');
+    const data = await res.json();
+    const paises = Object.entries(data.data);
+    const [codigo, info] = paises[Math.floor(Math.random() * paises.length)];
+    mostrarTexto('pais', info.country + ' - ' + info.region);
+    const imgUrl = 'https://flagcdn.com/w320/' + codigo.toLowerCase() + '.png';
+    mostrarImagen('pais', imgUrl, 'Bandera de ' + info.country);
   } catch (e) { mostrarError('pais', 'No se pudo cargar el país'); }
 }
 
